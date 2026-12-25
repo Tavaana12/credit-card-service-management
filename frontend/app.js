@@ -165,7 +165,7 @@
   $('saveTransaction').disabled=true; $('transactionFormMessage').textContent='';
   try {
    const amount=$('transactionAmount').value.trim();
-   if(!/^\\d{1,16}(\\.\\d{1,4})?$/.test(amount)||Number(amount)<=0) throw new Error('مبلغ باید عدد مثبت و حداکثر با چهار رقم اعشار باشد.');
+   if(!/^(?=.*[1-9])\d{1,16}(\.\d{1,4})?$/.test(amount)) throw new Error('مبلغ باید عدد مثبت و حداکثر با چهار رقم اعشار باشد.');
    const customerId=$('transactionCustomer').value;
    if(!customerId) throw new Error('یک مشتری انتخاب کنید.');
    await request('/transactions/drafts',{method:'POST',body:JSON.stringify({
