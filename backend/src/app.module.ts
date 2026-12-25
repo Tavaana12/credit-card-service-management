@@ -6,5 +6,6 @@ import { DatabaseModule } from './database/database.module';
 import { HealthModule } from './health/health.module';
 import { AuthModule } from './auth/auth.module';
 import { CustomersModule } from './customers/customers.module';
-@Module({ imports: [ConfigModule.forRoot({ isGlobal: true }), ThrottlerModule.forRoot([{ ttl: 60000, limit: 60 }]), DatabaseModule, HealthModule, AuthModule, CustomersModule], providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }] })
+import { TransactionsModule } from './transactions/transactions.module';
+@Module({ imports: [ConfigModule.forRoot({ isGlobal: true }), ThrottlerModule.forRoot([{ ttl: 60000, limit: 60 }]), DatabaseModule, HealthModule, AuthModule, CustomersModule, TransactionsModule], providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }] })
 export class AppModule {}
