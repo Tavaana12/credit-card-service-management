@@ -24,4 +24,28 @@ describe('AuthService', () => {
     passwords.verify.mockResolvedValueOnce(true);
     await expect(service.login({ username: 'admin', password: 'StrongPassword123!' })).rejects.toBeInstanceOf(UnauthorizedException);
   });
+
+  it('consumes a one-time recovery code and updates the password in one transaction', async () => {
+    const client = { query: jest.fn()
+      .mockResolvedValueOnce({ rows: [] })
+      .mockResolvedValueOnce({ rows: [{ id: 'u1' }] })
+      .mockResolvedValueOnce({ rows: [] })
+      .mockResolvedValueOnce({ rows: [] }), release: jest.fn() };
+    db.connect = jest.fn().mockResolvedValue(client);
+    passwords.hash = jest.fn().mockResolvedValue('new-hash');
+    await expect(service.recoverPassword({ username: 'admin', recoveryCode: 'ABCD-EFGH', newPassword: 'A-very-strong-password' })).resolves.toMatchObject({ message: expect.any(String) });
+    expect(client.query).toHaveBeenNthCalledWith(3, expect.stringContaining('UPDATE users SET password_hash'), ['new-hash', 'u1']);
+    expect(client.query).toHaveBeenLastCalledWith('COMMIT');
+    expect(client.release).toHaveBeenCalled();
+  });
+
+  it('rejects invalid recovery codes without changing the password', async () => {
+    const client = { query: jest.fn().mockResolvedValueOnce({ rows: [] }).mockResolvedValueOnce({ rows: [] }), release: jest.fn() };
+    db.connect = jest.fn().mockResolvedValue(client);
+    passwords.hash = jest.fn().mockResolvedValue('new-hash');
+    await expect(service.recoverPassword({ username: 'admin', recoveryCode: 'BAD-CODE', newPassword: 'A-very-strong-password' })).rejects.toBeInstanceOf(UnauthorizedException);
+    expect(client.query).toHaveBeenCalledTimes(3);
+    expect(client.query).not.toHaveBeenCalledWith(expect.stringContaining('UPDATE users SET password_hash'), expect.anything());
+    expect(client.release).toHaveBeenCalled();
+  });
 });
