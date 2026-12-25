@@ -35,3 +35,5 @@ This is a development foundation, not production approval. MFA, refresh-token/se
 4. Set `CORS_ORIGIN` in the backend environment to the exact frontend origin(s), comma-separated. For a LAN phone, include its browser origin, such as `http://192.168.1.20:3000`.
 
 The access token is held in page memory only and is cleared when the page is refreshed or logged out. The frontend login and recovery forms are connected; customer and financial screens are not yet connected to live data.
+
+The customer screen now supports authenticated customer creation, live search by name or phone, and list refresh. Customer records are loaded from the protected `/api/customers` endpoint; financial operations remain intentionally disabled until posting rules are approved.
