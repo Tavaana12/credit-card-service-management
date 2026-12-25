@@ -36,8 +36,40 @@
   finally { $('recoveryButton').disabled=false; }
  });
  $('logoutButton').addEventListener('click',()=>{ accessToken=null; $('appScreen').classList.add('hidden'); $('authScreen').classList.remove('hidden'); $('password').value=''; $('headerStatus').textContent='خروج از حساب'; });
- document.querySelectorAll('[data-tab]').forEach(button=>button.addEventListener('click',()=>{
+
+ async function loadCustomers(search='') {
+  $('customerListMessage').textContent='در حال دریافت اطلاعات...';
+  try {
+   const query=search ? '?search='+encodeURIComponent(search) : '';
+   const rows=await request('/customers'+query);
+   const body=$('customerRows'); body.replaceChildren();
+   rows.forEach(customer=>{
+    const tr=document.createElement('tr');
+    [customer.full_name,customer.phone||'ـ',customer.notes||'ـ',customer.is_active?'فعال':'غیرفعال'].forEach(value=>{
+     const td=document.createElement('td'); td.textContent=String(value); tr.appendChild(td);
+    });
+    body.appendChild(tr);
+   });
+   $('customerListMessage').textContent=rows.length ? rows.length+' مشتری نمایش داده شد.' : 'مشتری‌ای پیدا نشد.';
+  } catch(error) { $('customerListMessage').textContent=error.message; }
+ }
+ let customerSearchTimer;
+ $('customerSearch').addEventListener('input',()=>{
+  clearTimeout(customerSearchTimer);
+  customerSearchTimer=setTimeout(()=>loadCustomers($('customerSearch').value.trim()),250);
+ });
+ $('refreshCustomers').addEventListener('click',()=>loadCustomers($('customerSearch').value.trim()));
+ $('customerForm').addEventListener('submit',async event=>{
+  event.preventDefault(); $('saveCustomer').disabled=true; $('customerFormMessage').textContent='';
+  try {
+   const created=await request('/customers',{method:'POST',body:JSON.stringify({fullName:$('customerName').value,phone:$('customerPhone').value,notes:$('customerNotes').value})});
+   showMessage('customerFormMessage','مشتری «'+created.full_name+'» ثبت شد.',true);
+   $('customerForm').reset(); await loadCustomers($('customerSearch').value.trim());
+  } catch(error) { showMessage('customerFormMessage',error.message); }
+  finally { $('saveCustomer').disabled=false; }
+ });
+\n document.querySelectorAll('[data-tab]').forEach(button=>button.addEventListener('click',()=>{
   document.querySelectorAll('[data-tab]').forEach(item=>item.classList.toggle('active',item===button));
-  document.querySelectorAll('.panel').forEach(panel=>panel.classList.toggle('active',panel.id===button.dataset.tab));
+  document.querySelectorAll('.panel').forEach(panel=>panel.classList.toggle('active',panel.id===button.dataset.tab));\n  if(button.dataset.tab==='customers') loadCustomers($('customerSearch').value.trim());
  }));
 })();
