@@ -1,14 +1,99 @@
 <!doctype html>
-<html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#102b46"><title>مدیریت خدمات کردیت کارت</title>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102b46"><title>مدیریت خدمات کردیت کارت</title>
 <style>
-:root{font-family:Tahoma,Arial,sans-serif;color:#182b3a;background:#f2f5f8}*{box-sizing:border-box}body{margin:0}.top{background:#102b46;color:white;padding:22px max(18px,calc((100% - 1100px)/2));display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.top small{color:#c5d5e3}.wrap{max-width:1100px;margin:22px auto;padding:0 16px}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}.card{background:white;border:1px solid #e0e7ee;border-radius:14px;padding:17px;box-shadow:0 3px 12px #102b4609}.muted{color:#687b8b;font-size:13px}.num{font-size:23px;font-weight:bold;margin-top:9px}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}.tabs button,button{border:0;border-radius:9px;padding:11px 15px;background:#176b87;color:white;font:inherit;cursor:pointer}.tabs button{background:#e2edf2;color:#214356}.tabs button.active{background:#176b87;color:white}section.panel{display:none}section.panel.active{display:block}.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}label{display:grid;gap:6px;font-size:13px}input,select,textarea{width:100%;padding:11px;border:1px solid #ccd7df;border-radius:8px;font:inherit;background:white}table{width:100%;border-collapse:collapse;margin-top:12px}th,td{text-align:right;padding:11px;border-bottom:1px solid #e7edf1;font-size:13px}th{background:#f5f8fa}.note{background:#fff8e6;border:1px solid #f1dfaa;padding:13px;border-radius:10px;margin:14px 0;font-size:13px;line-height:1.8}.actions{display:flex;gap:8px;align-items:center;margin-top:14px;flex-wrap:wrap}@media(max-width:600px){.top{padding:18px}.num{font-size:20px}th,td{padding:8px;font-size:12px}}
-</style></head><body><header class="top"><div><strong>مدیریت خدمات کردیت کارت</strong><br><small>نسخه آغازین رابط کاربری · AFN</small></div><small>سیستم حسابداری و عملیات</small></header>
-<main class="wrap"><div class="stats"><div class="card"><div class="muted">مجموع ارسالی</div><div class="num">۰ AFN</div></div><div class="card"><div class="muted">مجموع دریافتی</div><div class="num">۰ AFN</div></div><div class="card"><div class="muted">بیلانس طلبات</div><div class="num">نیازمند دفترکل</div></div><div class="card"><div class="muted">پول نقد</div><div class="num">۰ AFN</div></div></div>
-<div class="note"><b>حالت توسعه:</b> این رابط هنوز به سرور و دیتابیس وصل نیست. ثبت واقعی عملیات مالی تا نهایی‌شدن قواعد بدهکار/بستانکار غیرفعال است. اطلاعات آزمایشی در این صفحه ذخیره نمی‌شود.</div>
-<nav class="tabs"><button class="active" data-tab="home">داشبورد</button><button data-tab="customers">مشتریان</button><button data-tab="operations">عملیات</button><button data-tab="companies">شرکت‌ها</button><button data-tab="reports">گزارش‌ها</button></nav>
-<section id="home" class="panel active"><div class="card"><h3>وضعیت پروژه</h3><p>ساختار اولیه دفترکل، مشتریان، شناسه‌های خدماتی، صندوق و شرکت‌ها تعریف شده است.</p><p class="muted">مرحله بعد: اتصال API، احراز هویت، فرم‌های ثبت و گزارش‌های مبتنی بر داده واقعی.</p></div></section>
-<section id="customers" class="panel"><div class="card"><h3>ثبت مشتری</h3><div class="form"><label>نام مشتری<input placeholder="نام کامل"></label><label>شماره موبایل<input placeholder="شماره تماس"></label><label>شناسه افغان‌پی<input placeholder="AFP-..."></label><label>شناسه اکتیف<input placeholder="شناسه اکتیف"></label><label>شناسه زودپی<input placeholder="شناسه زودپی"></label></div><div class="actions"><button disabled>ثبت پس از اتصال سرور</button></div></div></section>
-<section id="operations" class="panel"><div class="card"><h3>ثبت عملیات</h3><div class="form"><label>نوع عملیات<select><option>ارسالی</option><option>دریافتی</option></select></label><label>مشتری<input placeholder="جستجوی مشتری"></label><label>مبلغ (AFN)<input type="number" min="1" placeholder="0"></label><label>تاریخ<input type="date"></label><label>شرکت واسطه<select><option>انتخاب شرکت</option><option>افغان‌پی</option><option>شاهی</option><option>زودپی</option></select></label></div><div class="actions"><button disabled>ثبت پس از تأیید قواعد مالی</button></div></div></section>
-<section id="companies" class="panel"><div class="card"><h3>شرکت‌ها و صندوق‌ها</h3><p>افغان‌پی، شاهی، زودپی، عبدالمدیر بدخشان و صندوق نقدی در مدل داده پشتیبانی می‌شوند.</p></div></section>
-<section id="reports" class="panel"><div class="card"><h3>گزارش‌ها</h3><p>گزارش روزانه ارسالی/دریافتی، دفتر حساب مشتری، گردش شرکت‌ها و بیلانس عمومی در برنامه توسعه قرار دارد.</p></div></section></main>
-<script>document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('active',x.id===b.dataset.tab))}));</script></body></html>
+:root{font-family:Tahoma,Arial,sans-serif;color:#182b3a;background:#f2f5f8}*{box-sizing:border-box}body{margin:0}.top{background:#102b46;color:white;padding:20px max(18px,calc((100% - 1100px)/2));display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.top small{color:#c5d5e3}.wrap{max-width:1100px;margin:22px auto;padding:0 16px}.auth-wrap{max-width:460px;margin:7vh auto}.card{background:white;border:1px solid #e0e7ee;border-radius:14px;padding:19px;box-shadow:0 3px 12px #102b4609}.muted{color:#687b8b;font-size:13px}.form{display:grid;gap:12px;margin-top:14px}label{display:grid;gap:6px;font-size:13px}input,select{width:100%;padding:11px;border:1px solid #ccd7df;border-radius:8px;font:inherit;background:white}button{border:0;border-radius:9px;padding:11px 15px;background:#176b87;color:white;font:inherit;cursor:pointer}button:disabled{opacity:.5;cursor:not-allowed}.link{background:transparent;color:#176b87;padding:7px 0}.error{color:#a52b2b;background:#fff0f0;padding:10px;border-radius:8px;font-size:13px}.success{color:#17613a;background:#edfaf1;padding:10px;border-radius:8px;font-size:13px}.hidden{display:none!important}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}.num{font-size:23px;font-weight:bold;margin-top:9px}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}.tabs button{background:#e2edf2;color:#214356}.tabs button.active{background:#176b87;color:white}section.panel{display:none}section.panel.active{display:block}.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}.note{background:#fff8e6;border:1px solid #f1dfaa;padding:13px;border-radius:10px;margin:14px 0;font-size:13px;line-height:1.8}.actions{display:flex;gap:8px;align-items:center;margin-top:14px;flex-wrap:wrap}.bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.bar button{padding:8px 12px}@media(max-width:600px){.top{padding:18px}.num{font-size:20px}}
+</style>
+</head>
+<body>
+<header class="top"><div><strong>مدیریت خدمات کردیت کارت</strong><br><small>سیستم حسابداری و عملیات · AFN</small></div><small id="headerStatus">ورود به سیستم</small></header>
+<main class="wrap">
+<div id="authScreen" class="auth-wrap">
+ <div class="card">
+  <h2 id="authTitle">ورود به سیستم</h2><p class="muted">برای ادامه، با حساب کاربری خود وارد شوید.</p>
+  <div id="loginPanel">
+   <form id="loginForm" class="form">
+    <label>نشانی API سرور<input id="apiBase" dir="ltr" placeholder="http://192.168.1.10:4000/api" required></label>
+    <label>نام کاربری<input id="username" autocomplete="username" required></label>
+    <label>رمز عبور<input id="password" type="password" autocomplete="current-password" required></label>
+    <button id="loginButton" type="submit">ورود امن</button><div id="loginMessage" aria-live="polite"></div>
+   </form>
+   <button class="link" id="showRecovery" type="button">رمز عبور را فراموش کرده‌اید؟</button>
+  </div>
+  <div id="recoveryPanel" class="hidden">
+   <form id="recoveryForm" class="form">
+    <label>نام کاربری<input id="recoveryUsername" required></label>
+    <label>کد پشتیبان یک‌بارمصرف<input id="recoveryCode" dir="ltr" autocomplete="off" required></label>
+    <label>رمز عبور جدید<input id="newPassword" type="password" minlength="12" autocomplete="new-password" required></label>
+    <button id="recoveryButton" type="submit">بازنشانی رمز</button><div id="recoveryMessage" aria-live="polite"></div>
+   </form>
+   <button class="link" id="backToLogin" type="button">بازگشت به ورود</button>
+  </div>
+ </div>
+ <p class="muted">توکن ورود فقط تا پایان نشست در حافظه صفحه نگهداری می‌شود. با بستن یا تازه‌سازی صفحه باید دوباره وارد شوید.</p>
+</div>
+<div id="appScreen" class="hidden">
+ <div class="bar"><div><strong id="welcome"></strong><div class="muted" id="roleLabel"></div></div><button id="logoutButton" type="button">خروج از حساب</button></div>
+ <div class="stats" style="margin-top:16px">
+  <div class="card"><div class="muted">مجموع ارسالی</div><div class="num">۰ AFN</div></div>
+  <div class="card"><div class="muted">مجموع دریافتی</div><div class="num">۰ AFN</div></div>
+  <div class="card"><div class="muted">بیلانس طلبات</div><div class="num">نیازمند دفترکل</div></div>
+  <div class="card"><div class="muted">پول نقد</div><div class="num">۰ AFN</div></div>
+ </div>
+ <div class="note"><b>حالت توسعه:</b> ورود و احراز هویت به API متصل است. عملیات مالی تا تکمیل قواعد بدهکار/بستانکار و دفترکل همچنان غیرفعال است.</div>
+ <nav class="tabs"><button class="active" data-tab="home">داشبورد</button><button data-tab="customers">مشتریان</button><button data-tab="operations">عملیات</button><button data-tab="companies">شرکت‌ها</button><button data-tab="reports">گزارش‌ها</button></nav>
+ <section id="home" class="panel active"><div class="card"><h3>وضعیت پروژه</h3><p>ساختار اولیه دفترکل، مشتریان، شناسه‌های خدماتی، صندوق و شرکت‌ها تعریف شده است.</p><p class="muted">اتصال بخش‌های مالی در مراحل بعدی توسعه انجام می‌شود.</p></div></section>
+ <section id="customers" class="panel"><div class="card"><h3>مشتریان</h3><p>API مشتریان محافظت‌شده است. فرم مدیریت مشتری در مرحله بعد به API متصل می‌شود.</p></div></section>
+ <section id="operations" class="panel"><div class="card"><h3>ثبت عملیات</h3><p>ثبت عملیات مالی تا تأیید قواعد محاسبه مانده مشتری فعال نمی‌شود.</p></div></section>
+ <section id="companies" class="panel"><div class="card"><h3>شرکت‌ها و صندوق‌ها</h3><p>افغان‌پی، شاهی، زودپی، عبدالمدیر بدخشان و صندوق نقدی در مدل داده پشتیبانی می‌شوند.</p></div></section>
+ <section id="reports" class="panel"><div class="card"><h3>گزارش‌ها</h3><p>گزارش روزانه، گردش حساب مشتری و بیلانس عمومی در مراحل بعدی پیاده‌سازی می‌شوند.</p></div></section>
+</div>
+</main>
+<script>
+(() => {
+ let accessToken = null;
+ const $ = id => document.getElementById(id);
+ const savedApi = localStorage.getItem('creditServiceApiBase');
+ $('apiBase').value = savedApi || (location.protocol === 'http:' || location.protocol === 'https:' ? location.protocol + '//' + location.hostname + ':4000/api' : 'http://localhost:4000/api');
+ const api = () => $('apiBase').value.trim().replace(/\/+$/, '');
+ const showMessage = (id, message, ok=false) => { const el=$(id); el.className=ok?'success':'error'; el.textContent=message; };
+ async function request(path, options={}) {
+  const response = await fetch(api()+path, { ...options, headers: { 'Content-Type':'application/json', ...(accessToken?{Authorization:'Bearer '+accessToken}:{}), ...(options.headers||{}) } });
+  const data = await response.json().catch(()=>({message:'پاسخ سرور قابل خواندن نیست'}));
+  if (!response.ok) throw new Error(Array.isArray(data.message)?data.message.join('، '):(data.message||'درخواست ناموفق بود'));
+  return data;
+ }
+ $('loginForm').addEventListener('submit', async event => {
+  event.preventDefault(); $('loginButton').disabled=true; $('loginMessage').textContent='';
+  try {
+   localStorage.setItem('creditServiceApiBase',api());
+   const result=await request('/auth/login',{method:'POST',body:JSON.stringify({username:$('username').value,password:$('password').value})});
+   accessToken=result.accessToken;
+   $('authScreen').classList.add('hidden'); $('appScreen').classList.remove('hidden');
+   $('welcome').textContent='خوش آمدید، '+(result.user.fullName||result.user.username);
+   $('roleLabel').textContent='سطح دسترسی: '+({super_admin:'مدیر کل',operator:'اپراتور',viewer:'فقط مشاهده'}[result.user.role]||result.user.role);
+   $('headerStatus').textContent='حساب فعال';
+  } catch(error) { showMessage('loginMessage',error.message); }
+  finally { $('loginButton').disabled=false; }
+ });
+ $('showRecovery').addEventListener('click',()=>{ $('loginPanel').classList.add('hidden'); $('recoveryPanel').classList.remove('hidden'); $('authTitle').textContent='بازیابی رمز عبور'; });
+ $('backToLogin').addEventListener('click',()=>{ $('recoveryPanel').classList.add('hidden'); $('loginPanel').classList.remove('hidden'); $('authTitle').textContent='ورود به سیستم'; });
+ $('recoveryForm').addEventListener('submit',async event=>{
+  event.preventDefault(); $('recoveryButton').disabled=true; $('recoveryMessage').textContent='';
+  try {
+   await request('/auth/recover-password',{method:'POST',body:JSON.stringify({username:$('recoveryUsername').value,recoveryCode:$('recoveryCode').value,newPassword:$('newPassword').value})});
+   showMessage('recoveryMessage','رمز عبور تغییر کرد. اکنون با رمز جدید وارد شوید.',true);
+   $('recoveryForm').reset();
+  } catch(error) { showMessage('recoveryMessage',error.message); }
+  finally { $('recoveryButton').disabled=false; }
+ });
+ $('logoutButton').addEventListener('click',()=>{ accessToken=null; $('appScreen').classList.add('hidden'); $('authScreen').classList.remove('hidden'); $('password').value=''; $('headerStatus').textContent='خروج از حساب'; });
+ document.querySelectorAll('[data-tab]').forEach(button=>button.addEventListener('click',()=>{
+  document.querySelectorAll('[data-tab]').forEach(item=>item.classList.toggle('active',item===button));
+  document.querySelectorAll('.panel').forEach(panel=>panel.classList.toggle('active',panel.id===button.dataset.tab));
+ }));
+})();
+</script>
+</body></html>
