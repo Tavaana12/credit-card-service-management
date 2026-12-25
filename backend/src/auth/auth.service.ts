@@ -35,10 +35,7 @@ export class AuthService {
     'UPDATE recovery_codes rc SET used_at = now() FROM users u WHERE rc.user_id = u.id AND u.username = $1 AND u.is_active = TRUE AND rc.code_hash = $2 AND rc.used_at IS NULL RETURNING u.id',
     [dto.username.trim().toLowerCase(), codeHash],
    );
-   if (!result.rows[0]) {
-    await client.query('ROLLBACK');
-    throw new UnauthorizedException('اطلاعات بازیابی معتبر نیست');
-   }
+   if (!result.rows[0]) throw new UnauthorizedException('اطلاعات بازیابی معتبر نیست');
    await client.query('UPDATE users SET password_hash = $1, updated_at = now() WHERE id = $2', [passwordHash, result.rows[0].id]);
    await client.query('COMMIT');
    return { message: 'رمز عبور تغییر کرد. برای ورود دوباره از رمز جدید استفاده کنید.' };
