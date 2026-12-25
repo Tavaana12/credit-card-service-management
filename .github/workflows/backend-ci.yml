@@ -1,9 +1,9 @@
 name: Backend CI
 on:
   push:
-    paths: ['backend/**', '.github/workflows/backend-ci.yml']
+    paths: ['backend/**', 'frontend/**', '.github/workflows/backend-ci.yml']
   pull_request:
-    paths: ['backend/**', '.github/workflows/backend-ci.yml']
+    paths: ['backend/**', 'frontend/**', '.github/workflows/backend-ci.yml']
 jobs:
   verify:
     runs-on: ubuntu-latest
