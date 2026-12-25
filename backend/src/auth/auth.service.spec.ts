@@ -2,9 +2,9 @@ import { UnauthorizedException } from '@nestjs/common';
 import { AuthService } from './auth.service';
 
 describe('AuthService', () => {
-  const db = { query: jest.fn() };
+  const db: any = { query: jest.fn() };
   const jwt = { signAsync: jest.fn().mockResolvedValue('signed-token') };
-  const passwords = { verify: jest.fn() };
+  const passwords: any = { verify: jest.fn() };
   let service: AuthService;
   beforeEach(() => { jest.clearAllMocks(); service = new AuthService(db as any, jwt as any, passwords as any); });
 
