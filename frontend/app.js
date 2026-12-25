@@ -2,6 +2,7 @@
  let accessToken = null;
  let currentRole = null;
  let selectedCustomer = null;
+ const operationTypeLabels={outgoing:'ارسالی',incoming:'دریافتی'};
  const $ = id => document.getElementById(id);
  const savedApi = localStorage.getItem('creditServiceApiBase');
  $('apiBase').value = savedApi || (location.protocol === 'http:' || location.protocol === 'https:' ? location.protocol + '//' + location.hostname + ':4000/api' : 'http://localhost:4000/api');
@@ -25,6 +26,7 @@
    $('roleLabel').textContent='سطح دسترسی: '+({super_admin:'مدیر کل',operator:'اپراتور',viewer:'فقط مشاهده'}[result.user.role]||result.user.role);
    $('customerCreateSection').classList.toggle('hidden',result.user.role==='viewer');
    $('externalIdCreateSection').classList.toggle('hidden',result.user.role==='viewer');
+   $('transactionCreateSection').classList.toggle('hidden',result.user.role==='viewer');
    $('headerStatus').textContent='حساب فعال';
   } catch(error) { showMessage('loginMessage',error.message); }
   finally { $('loginButton').disabled=false; }
@@ -129,9 +131,63 @@
   finally { $('saveCustomer').disabled=false; }
  });
 
+ async function loadTransactionOptions() {
+  try {
+   const [customers,companies]=await Promise.all([request('/customers'),request('/transactions/counterparties')]);
+   const customerSelect=$('transactionCustomer'); customerSelect.replaceChildren();
+   const customerPlaceholder=document.createElement('option'); customerPlaceholder.value=''; customerPlaceholder.textContent='انتخاب مشتری'; customerSelect.appendChild(customerPlaceholder);
+   customers.forEach(customer=>{
+    const option=document.createElement('option'); option.value=customer.id; option.textContent=customer.full_name+(customer.phone?' · '+customer.phone:''); customerSelect.appendChild(option);
+   });
+   const companySelect=$('transactionCounterparty'); companySelect.replaceChildren();
+   const none=document.createElement('option'); none.value=''; none.textContent='بدون انتخاب'; companySelect.appendChild(none);
+   companies.forEach(company=>{ const option=document.createElement('option'); option.value=company.id; option.textContent=company.name; companySelect.appendChild(option); });
+  } catch(error) { showMessage('transactionFormMessage',error.message); }
+ }
+ async function loadDrafts() {
+  $('draftListMessage').textContent='در حال دریافت پیش‌نویس‌ها...';
+  try {
+   const drafts=await request('/transactions/drafts');
+   const body=$('draftRows'); body.replaceChildren();
+   drafts.forEach(item=>{
+    const tr=document.createElement('tr');
+    const date=new Date(item.transaction_date).toLocaleDateString('fa-IR');
+    [date,operationTypeLabels[item.transaction_type]||item.transaction_type,item.customer_name||'ـ',item.counterparty_name||'ـ',Number(item.amount).toLocaleString('en-US')+' AFN',item.status==='draft'?'پیش‌نویس':item.status].forEach(value=>{
+     const td=document.createElement('td'); td.textContent=String(value); tr.appendChild(td);
+    });
+    body.appendChild(tr);
+   });
+   $('draftListMessage').textContent=drafts.length?'تعداد پیش‌نویس‌ها: '+drafts.length:'هنوز پیش‌نویسی ثبت نشده است.';
+  } catch(error) { $('draftListMessage').textContent=error.message; }
+ }
+ $('transactionForm').addEventListener('submit',async event=>{
+  event.preventDefault();
+  $('saveTransaction').disabled=true; $('transactionFormMessage').textContent='';
+  try {
+   const amount=$('transactionAmount').value.trim();
+   if(!/^\\d{1,16}(\\.\\d{1,4})?$/.test(amount)||Number(amount)<=0) throw new Error('مبلغ باید عدد مثبت و حداکثر با چهار رقم اعشار باشد.');
+   const customerId=$('transactionCustomer').value;
+   if(!customerId) throw new Error('یک مشتری انتخاب کنید.');
+   await request('/transactions/drafts',{method:'POST',body:JSON.stringify({
+    transactionType:$('transactionType').value,customerId,
+    counterpartyId:$('transactionCounterparty').value||undefined,
+    amount,transactionDate:$('transactionDate').value,
+    externalReference:$('transactionReference').value,
+    description:$('transactionDescription').value
+   })});
+   showMessage('transactionFormMessage','پیش‌نویس عملیات ثبت شد. بیلانس و دفترکل تغییری نکرده است.',true);
+   $('transactionForm').reset();
+   $('transactionDate').value=new Date().toISOString().slice(0,10);
+   await loadDrafts();
+  } catch(error) { showMessage('transactionFormMessage',error.message); }
+  finally { $('saveTransaction').disabled=false; }
+ });
+ $('refreshDrafts').addEventListener('click',loadDrafts);
+ $('transactionDate').value=new Date().toISOString().slice(0,10);
  document.querySelectorAll('[data-tab]').forEach(button=>button.addEventListener('click',()=>{
   document.querySelectorAll('[data-tab]').forEach(item=>item.classList.toggle('active',item===button));
   document.querySelectorAll('.panel').forEach(panel=>panel.classList.toggle('active',panel.id===button.dataset.tab));
   if(button.dataset.tab==='customers') loadCustomers($('customerSearch').value.trim());
+  if(button.dataset.tab==='operations') { loadTransactionOptions(); loadDrafts(); }
  }));
 })();
