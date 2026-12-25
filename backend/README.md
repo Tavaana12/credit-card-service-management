@@ -36,4 +36,6 @@ This is a development foundation, not production approval. MFA, refresh-token/se
 
 The access token is held in page memory only and is cleared when the page is refreshed or logged out. The frontend login and recovery forms are connected; customer and financial screens are not yet connected to live data.
 
-The customer screen now supports authenticated customer creation, live search by name or phone, and list refresh. Customer records are loaded from the protected `/api/customers` endpoint; financial operations remain intentionally disabled until posting rules are approved.
+The customer screen supports authenticated customer creation, live search by name or phone, and customer service IDs for Afghan Pay, Active, Zood Pay, and other providers. IDs can be listed and soft-deactivated; viewer accounts are read-only.
+
+The operations screen supports creating outgoing and incoming transaction drafts through `POST /api/transactions/drafts`. Drafts are listed through `GET /api/transactions/drafts`; selectable counterparties are provided by `GET /api/transactions/counterparties`. Draft creation is audited and does not change customer balances, cash balances, or ledger entries. Posting, voiding, and balance calculations remain disabled until the owner confirms the accounting rules.
