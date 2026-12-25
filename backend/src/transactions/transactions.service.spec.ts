@@ -17,6 +17,7 @@ describe('TransactionsService', () => {
    'outgoing', 'customer-1', 'company-1', '250', '2026-12-25', 'REF-1', 'test', 'user-1'
   ]);
   expect(db.query.mock.calls[0][0]).not.toMatch(/INSERT INTO ledger_entries/i);
+  expect(db.query.mock.calls[0][0]).toMatch(/INSERT INTO audit_logs/i);
  });
 
  it('rejects a draft when the customer or selected counterparty is inactive or missing', async () => {
