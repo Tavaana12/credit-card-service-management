@@ -17,7 +17,9 @@ Never commit real credentials, customer exports, card data, or production enviro
 ## Authentication and authorization
 - `POST /api/auth/login` returns a 15-minute JWT.
 - Send it as `Authorization: Bearer <token>` on protected endpoints.
-- Login is rate-limited; API-wide throttling is enabled.
+- Login and recovery are rate-limited; API-wide throttling is enabled.
+- Password recovery uses one-time random backup codes. The bootstrap command prints 10 codes once; store them offline. Each code works once, and the plaintext is never stored.
+- Reset endpoint: `POST /api/auth/recover-password` with `username`, `recoveryCode`, and `newPassword` (minimum 12 characters).
 - Passwords use Argon2id.
 - Super Admin manages operator/viewer accounts.
 - Customer changes and sensitive actions write audit events.
