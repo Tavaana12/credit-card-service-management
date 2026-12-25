@@ -39,6 +39,7 @@ CREATE TABLE customer_external_ids (
   customer_id UUID NOT NULL REFERENCES customers(id),
   provider_code TEXT NOT NULL CHECK (provider_code IN ('afghan_pay', 'active', 'zood_pay', 'other')),
   external_id TEXT NOT NULL,
+  is_active BOOLEAN NOT NULL DEFAULT TRUE,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   UNIQUE (provider_code, external_id)
 );
