@@ -67,7 +67,22 @@
    <div style="overflow-x:auto"><table style="min-width:420px"><thead><tr><th>شرکت</th><th>شناسه</th><th>عملیات</th></tr></thead><tbody id="externalIdRows"></tbody></table></div>
   </div>
  </div></section>
- <section id="operations" class="panel"><div class="card"><h3>ثبت عملیات</h3><p>ثبت عملیات مالی تا تأیید قواعد محاسبه مانده مشتری فعال نمی‌شود.</p></div></section>
+ <section id="operations" class="panel"><div class="card">
+  <div class="bar"><h3>ثبت عملیات مالی</h3><button id="refreshDrafts" class="secondary" type="button">تازه‌سازی فهرست</button></div>
+  <div class="note">این مرحله فقط پیش‌نویس ایجاد می‌کند. هیچ بیلانس مشتری، پول صندوق یا سند دفترکل تغییر نمی‌کند و عملیات قابل تسویه یا نهایی‌سازی نیست.</div>
+  <div id="transactionCreateSection"><form id="transactionForm" class="fields">
+   <label>نوع عملیات<select id="transactionType" required><option value="outgoing">ارسالی</option><option value="incoming">دریافتی</option></select></label>
+   <label>مشتری<select id="transactionCustomer" required><option value="">ابتدا مشتریان را بارگذاری کنید</option></select></label>
+   <label>شرکت / طرف حساب<select id="transactionCounterparty"><option value="">بدون انتخاب</option></select></label>
+   <label>مبلغ (AFN)<input id="transactionAmount" inputmode="decimal" placeholder="مثلاً 2500.00" required></label>
+   <label>تاریخ عملیات<input id="transactionDate" type="date" required></label>
+   <label>شماره مرجع<input id="transactionReference" maxlength="120"></label>
+   <label style="grid-column:1/-1">توضیحات<input id="transactionDescription" maxlength="2000"></label>
+   <div class="actions"><button id="saveTransaction" type="submit">ثبت پیش‌نویس</button></div>
+  </form><div id="transactionFormMessage" aria-live="polite"></div></div>
+  <h3 style="margin-top:24px">پیش‌نویس‌های ثبت‌شده</h3><div id="draftListMessage" class="muted"></div>
+  <div style="overflow-x:auto"><table><thead><tr><th>تاریخ</th><th>نوع</th><th>مشتری</th><th>شرکت</th><th>مبلغ</th><th>وضعیت</th></tr></thead><tbody id="draftRows"></tbody></table></div>
+ </div></section>
  <section id="companies" class="panel"><div class="card"><h3>شرکت‌ها و صندوق‌ها</h3><p>افغان‌پی، شاهی، زودپی، عبدالمدیر بدخشان و صندوق نقدی در مدل داده پشتیبانی می‌شوند.</p></div></section>
  <section id="reports" class="panel"><div class="card"><h3>گزارش‌ها</h3><p>گزارش روزانه، گردش حساب مشتری و بیلانس عمومی در مراحل بعدی پیاده‌سازی می‌شوند.</p></div></section>
 </div>
