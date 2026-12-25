@@ -1,0 +1,26 @@
+# Backend API
+
+NestJS + TypeScript service.
+
+## Local setup
+1. Install Node.js 22 or newer.
+2. Copy `.env.example` to `.env` and configure private values.
+3. Run `npm install`.
+4. Apply `database/schema.sql` to a new PostgreSQL database.
+5. Set a unique `JWT_SECRET` of at least 32 characters.
+6. Run `npm run bootstrap:admin` once with secure environment variables:
+   `DATABASE_URL`, `SUPER_ADMIN_USERNAME`, `SUPER_ADMIN_PASSWORD` (14+ characters), `SUPER_ADMIN_FULL_NAME`.
+7. Run `npm run start:dev`.
+
+Never commit real credentials, customer exports, card data, or production environment files.
+
+## Authentication and authorization
+- `POST /api/auth/login` returns a 15-minute JWT.
+- Send it as `Authorization: Bearer <token>` on protected endpoints.
+- Login is rate-limited; API-wide throttling is enabled.
+- Passwords use Argon2id.
+- Super Admin manages operator/viewer accounts.
+- Customer changes and sensitive actions write audit events.
+
+## Current security limitations
+This is a development foundation, not production approval. MFA, refresh-token/session revocation, HTTPS/reverse-proxy hardening, login alerting, automated tests, and independent security review remain outstanding. Do not expose publicly or load real customer data before these controls are completed.
