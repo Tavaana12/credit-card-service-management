@@ -19,7 +19,7 @@
    accessToken=result.accessToken;
    $('authScreen').classList.add('hidden'); $('appScreen').classList.remove('hidden');
    $('welcome').textContent='خوش آمدید، '+(result.user.fullName||result.user.username);
-   $('roleLabel').textContent='سطح دسترسی: '+({super_admin:'مدیر کل',operator:'اپراتور',viewer:'فقط مشاهده'}[result.user.role]||result.user.role);
+   $('roleLabel').textContent='سطح دسترسی: '+({super_admin:'مدیر کل',operator:'اپراتور',viewer:'فقط مشاهده'}[result.user.role]||result.user.role);\n   $('customerCreateSection').classList.toggle('hidden',result.user.role==='viewer');
    $('headerStatus').textContent='حساب فعال';
   } catch(error) { showMessage('loginMessage',error.message); }
   finally { $('loginButton').disabled=false; }
