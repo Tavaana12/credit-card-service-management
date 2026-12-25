@@ -26,3 +26,12 @@ Never commit real credentials, customer exports, card data, or production enviro
 
 ## Current security limitations
 This is a development foundation, not production approval. MFA, refresh-token/session revocation, HTTPS/reverse-proxy hardening, login alerting, automated tests, and independent security review remain outstanding. Do not expose publicly or load real customer data before these controls are completed.
+
+## Running the browser interface locally
+
+1. Start the API with the environment variables configured and run `npm run start:dev` from `backend/`.
+2. In a second terminal, serve the repository's `frontend/` directory with a static HTTP server, for example `python -m http.server 3000 --directory frontend` from the repository root.
+3. Open `http://localhost:3000`. On the login screen, the API address defaults to the same host on port 4000; adjust it if the API uses another address.
+4. Set `CORS_ORIGIN` in the backend environment to the exact frontend origin(s), comma-separated. For a LAN phone, include its browser origin, such as `http://192.168.1.20:3000`.
+
+The access token is held in page memory only and is cleared when the page is refreshed or logged out. The frontend login and recovery forms are connected; customer and financial screens are not yet connected to live data.
