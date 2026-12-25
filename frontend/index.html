@@ -47,12 +47,12 @@
  <section id="home" class="panel active"><div class="card"><h3>وضعیت پروژه</h3><p>ساختار اولیه دفترکل، مشتریان، شناسه‌های خدماتی، صندوق و شرکت‌ها تعریف شده است.</p><p class="muted">اتصال بخش‌های مالی در مراحل بعدی توسعه انجام می‌شود.</p></div></section>
  <section id="customers" class="panel"><div class="card">
   <div class="bar"><h3>مدیریت مشتریان</h3><button id="refreshCustomers" type="button">بارگذاری دوباره</button></div>
-  <form id="customerForm" class="fields">
+  <div id="customerCreateSection"><form id="customerForm" class="fields">
    <label>نام کامل مشتری<input id="customerName" minlength="2" maxlength="160" required></label>
    <label>شماره تماس<input id="customerPhone" maxlength="40"></label>
    <label>یادداشت<input id="customerNotes" maxlength="2000"></label>
    <div class="actions"><button id="saveCustomer" type="submit">ثبت مشتری</button></div>
-  </form><div id="customerFormMessage" aria-live="polite"></div>
+  </form><div id="customerFormMessage" aria-live="polite"></div></div>
   <div style="margin-top:20px"><label>جستجوی مشتری<input id="customerSearch" placeholder="نام یا شماره تماس..." autocomplete="off"></label></div>
   <div id="customerListMessage" class="muted" style="margin-top:12px"></div>
   <div style="overflow-x:auto"><table><thead><tr><th>نام</th><th>شماره تماس</th><th>یادداشت</th><th>وضعیت</th></tr></thead><tbody id="customerRows"></tbody></table></div>
