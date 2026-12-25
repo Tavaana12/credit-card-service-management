@@ -19,7 +19,8 @@
    accessToken=result.accessToken;
    $('authScreen').classList.add('hidden'); $('appScreen').classList.remove('hidden');
    $('welcome').textContent='خوش آمدید، '+(result.user.fullName||result.user.username);
-   $('roleLabel').textContent='سطح دسترسی: '+({super_admin:'مدیر کل',operator:'اپراتور',viewer:'فقط مشاهده'}[result.user.role]||result.user.role);\n   $('customerCreateSection').classList.toggle('hidden',result.user.role==='viewer');
+   $('roleLabel').textContent='سطح دسترسی: '+({super_admin:'مدیر کل',operator:'اپراتور',viewer:'فقط مشاهده'}[result.user.role]||result.user.role);
+   $('customerCreateSection').classList.toggle('hidden',result.user.role==='viewer');
    $('headerStatus').textContent='حساب فعال';
   } catch(error) { showMessage('loginMessage',error.message); }
   finally { $('loginButton').disabled=false; }
@@ -68,8 +69,10 @@
   } catch(error) { showMessage('customerFormMessage',error.message); }
   finally { $('saveCustomer').disabled=false; }
  });
-\n document.querySelectorAll('[data-tab]').forEach(button=>button.addEventListener('click',()=>{
+
+ document.querySelectorAll('[data-tab]').forEach(button=>button.addEventListener('click',()=>{
   document.querySelectorAll('[data-tab]').forEach(item=>item.classList.toggle('active',item===button));
-  document.querySelectorAll('.panel').forEach(panel=>panel.classList.toggle('active',panel.id===button.dataset.tab));\n  if(button.dataset.tab==='customers') loadCustomers($('customerSearch').value.trim());
+  document.querySelectorAll('.panel').forEach(panel=>panel.classList.toggle('active',panel.id===button.dataset.tab));
+  if(button.dataset.tab==='customers') loadCustomers($('customerSearch').value.trim());
  }));
 })();
