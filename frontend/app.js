@@ -1,5 +1,7 @@
 (() => {
  let accessToken = null;
+ let currentRole = null;
+ let selectedCustomer = null;
  const $ = id => document.getElementById(id);
  const savedApi = localStorage.getItem('creditServiceApiBase');
  $('apiBase').value = savedApi || (location.protocol === 'http:' || location.protocol === 'https:' ? location.protocol + '//' + location.hostname + ':4000/api' : 'http://localhost:4000/api');
@@ -17,10 +19,12 @@
    localStorage.setItem('creditServiceApiBase',api());
    const result=await request('/auth/login',{method:'POST',body:JSON.stringify({username:$('username').value,password:$('password').value})});
    accessToken=result.accessToken;
+   currentRole=result.user.role;
    $('authScreen').classList.add('hidden'); $('appScreen').classList.remove('hidden');
    $('welcome').textContent='خوش آمدید، '+(result.user.fullName||result.user.username);
    $('roleLabel').textContent='سطح دسترسی: '+({super_admin:'مدیر کل',operator:'اپراتور',viewer:'فقط مشاهده'}[result.user.role]||result.user.role);
    $('customerCreateSection').classList.toggle('hidden',result.user.role==='viewer');
+   $('externalIdCreateSection').classList.toggle('hidden',result.user.role==='viewer');
    $('headerStatus').textContent='حساب فعال';
   } catch(error) { showMessage('loginMessage',error.message); }
   finally { $('loginButton').disabled=false; }
@@ -36,7 +40,7 @@
   } catch(error) { showMessage('recoveryMessage',error.message); }
   finally { $('recoveryButton').disabled=false; }
  });
- $('logoutButton').addEventListener('click',()=>{ accessToken=null; $('appScreen').classList.add('hidden'); $('authScreen').classList.remove('hidden'); $('password').value=''; $('headerStatus').textContent='خروج از حساب'; });
+ $('logoutButton').addEventListener('click',()=>{ accessToken=null; currentRole=null; selectedCustomer=null; $('externalIdsPanel').classList.add('hidden'); $('appScreen').classList.add('hidden'); $('authScreen').classList.remove('hidden'); $('password').value=''; $('headerStatus').textContent='خروج از حساب'; });
 
  async function loadCustomers(search='') {
   $('customerListMessage').textContent='در حال دریافت اطلاعات...';
@@ -49,11 +53,66 @@
     [customer.full_name,customer.phone||'ـ',customer.notes||'ـ',customer.is_active?'فعال':'غیرفعال'].forEach(value=>{
      const td=document.createElement('td'); td.textContent=String(value); tr.appendChild(td);
     });
+    const actionCell=document.createElement('td');
+    const selectButton=document.createElement('button'); selectButton.type='button'; selectButton.className='secondary'; selectButton.textContent='مدیریت شناسه‌ها';
+    selectButton.addEventListener('click',()=>openExternalIds(customer));
+    actionCell.appendChild(selectButton); tr.appendChild(actionCell);
     body.appendChild(tr);
    });
    $('customerListMessage').textContent=rows.length ? rows.length+' مشتری نمایش داده شد.' : 'مشتری‌ای پیدا نشد.';
   } catch(error) { $('customerListMessage').textContent=error.message; }
  }
+ const providerLabels={afghan_pay:'افغان‌پی',active:'اکتیو',zood_pay:'زودپی',other:'متفرقه'};
+ async function openExternalIds(customer) {
+  selectedCustomer=customer;
+  $('externalIdsPanel').classList.remove('hidden');
+  $('externalIdsTitle').textContent='شناسه‌های خدماتی: '+customer.full_name;
+  $('externalIdForm').reset();
+  $('externalIdFormMessage').textContent='';
+  await loadExternalIds();
+  $('externalIdsPanel').scrollIntoView({behavior:'smooth',block:'nearest'});
+ }
+ async function loadExternalIds() {
+  if(!selectedCustomer) return;
+  $('externalIdListMessage').textContent='در حال دریافت شناسه‌ها...';
+  try {
+   const ids=await request('/customers/'+encodeURIComponent(selectedCustomer.id)+'/external-ids');
+   const body=$('externalIdRows'); body.replaceChildren();
+   ids.forEach(item=>{
+    const tr=document.createElement('tr');
+    const company=document.createElement('td'); company.textContent=providerLabels[item.provider_code]||item.provider_code;
+    const value=document.createElement('td'); value.textContent=item.external_id;
+    const actions=document.createElement('td');
+    if(currentRole!=='viewer') {
+     const deactivate=document.createElement('button'); deactivate.type='button'; deactivate.className='danger'; deactivate.textContent='غیرفعال‌سازی';
+     deactivate.addEventListener('click',async()=>{
+      if(!window.confirm('این شناسه غیرفعال شود؟')) return;
+      deactivate.disabled=true;
+      try {
+       await request('/customers/'+encodeURIComponent(selectedCustomer.id)+'/external-ids/'+encodeURIComponent(item.id),{method:'DELETE'});
+       await loadExternalIds();
+      } catch(error) { $('externalIdListMessage').textContent=error.message; deactivate.disabled=false; }
+     });
+     actions.appendChild(deactivate);
+    } else { actions.textContent='فقط مشاهده'; }
+    tr.append(company,value,actions); body.appendChild(tr);
+   });
+   $('externalIdListMessage').textContent=ids.length?'تعداد شناسه‌های فعال: '+ids.length:'برای این مشتری شناسه فعالی ثبت نشده است.';
+  } catch(error) { $('externalIdListMessage').textContent=error.message; }
+ }
+ $('externalIdForm').addEventListener('submit',async event=>{
+  event.preventDefault();
+  if(!selectedCustomer) return;
+  $('saveExternalId').disabled=true; $('externalIdFormMessage').textContent='';
+  try {
+   await request('/customers/'+encodeURIComponent(selectedCustomer.id)+'/external-ids',{method:'POST',body:JSON.stringify({providerCode:$('externalProvider').value,externalId:$('externalIdValue').value.trim()})});
+   showMessage('externalIdFormMessage','شناسه خدماتی ثبت شد.',true);
+   $('externalIdForm').reset();
+   await loadExternalIds();
+  } catch(error) { showMessage('externalIdFormMessage',error.message); }
+  finally { $('saveExternalId').disabled=false; }
+ });
+ $('closeExternalIds').addEventListener('click',()=>{ $('externalIdsPanel').classList.add('hidden'); selectedCustomer=null; });
  let customerSearchTimer;
  $('customerSearch').addEventListener('input',()=>{
   clearTimeout(customerSearchTimer);
