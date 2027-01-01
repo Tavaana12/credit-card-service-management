@@ -6,16 +6,16 @@ describe('CustomersService', () => {
   let service: CustomersService;
   beforeEach(() => { jest.clearAllMocks(); service = new CustomersService(db as any); });
 
-  it('creates a customer with trimmed fields', async () => {
-    db.query.mockResolvedValueOnce({ rows: [{ id: 'c1', full_name: 'Ali', phone: '0700000000' }] });
-    await expect(service.create({ fullName: ' Ali ', phone: ' 0700000000 ' })).resolves.toMatchObject({ id: 'c1' });
-    expect(db.query).toHaveBeenCalledWith(expect.stringContaining('INSERT INTO customers'), ['Ali', '0700000000', null]);
+  it('creates a customer with trimmed profile and opening balance fields', async () => {
+    db.query.mockResolvedValueOnce({ rows: [{ id: 'c1', full_name: 'Ali', phone: '0700000000', address: 'Herat' }] });
+    await expect(service.create({ fullName: ' Ali ', phone: ' 0700000000 ', address: ' Herat ', openingBalance: '125.50' })).resolves.toMatchObject({ id: 'c1' });
+    expect(db.query).toHaveBeenCalledWith(expect.stringContaining('INSERT INTO customers'), ['Ali', '0700000000', 'Herat', '125.50', null]);
   });
 
-  it('lists customers with safe parameterized search', async () => {
+  it('lists customers with safe parameterized search across name, phone and address', async () => {
     db.query.mockResolvedValueOnce({ rows: [] });
     await service.findAll('Ali%');
-    expect(db.query).toHaveBeenCalledWith(expect.stringContaining('ILIKE'), ['%Ali\\%%']);
+    expect(db.query).toHaveBeenCalledWith(expect.stringContaining('c.address ILIKE'), ['%Ali\\%%']);
   });
 
   it('throws when customer does not exist', async () => {
@@ -23,10 +23,11 @@ describe('CustomersService', () => {
     await expect(service.findOne('missing')).rejects.toBeInstanceOf(NotFoundException);
   });
 
-  it('updates only supplied fields', async () => {
-    db.query.mockResolvedValueOnce({ rows: [{ id: 'c1', full_name: 'New name' }] });
-    await service.update('c1', { fullName: ' New name ' });
-    expect(db.query).toHaveBeenCalledWith(expect.stringContaining('full_name = $1'), ['New name', 'c1']);
+  it('updates only supplied profile fields and reloads calculated balance', async () => {
+    db.query.mockResolvedValueOnce({ rows: [{ id: 'c1' }] });
+    db.query.mockResolvedValueOnce({ rows: [{ id: 'c1', address: 'New address', current_balance: '20' }] });
+    await expect(service.update('c1', { address: ' New address ' })).resolves.toMatchObject({ current_balance: '20' });
+    expect(db.query).toHaveBeenNthCalledWith(1, expect.stringContaining('address = $1'), ['New address', 'c1']);
   });
 
   it('deactivates instead of deleting customer history', async () => {
