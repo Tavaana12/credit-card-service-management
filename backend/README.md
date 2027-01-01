@@ -39,3 +39,15 @@ The access token is held in page memory only and is cleared when the page is ref
 The customer screen supports authenticated customer creation, live search by name or phone, and customer service IDs for Afghan Pay, Active, Zood Pay, and other providers. IDs can be listed and soft-deactivated; viewer accounts are read-only.
 
 The operations screen supports creating outgoing and incoming transaction drafts through `POST /api/transactions/drafts`. Drafts are listed through `GET /api/transactions/drafts`; selectable counterparties are provided by `GET /api/transactions/counterparties`. Draft creation is audited and does not change customer balances, cash balances, or ledger entries. Posting, voiding, and balance calculations remain disabled until the owner confirms the accounting rules.
+
+
+## Database migration
+
+After creating the initial schema with `database/schema.sql`, apply migrations in ascending order. For customer profile and receivable balance support, run:
+
+```bash
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f ../database/migrations/002_customer_profile_and_balances.sql
+```
+
+The balance view uses only posted transactions:
+`opening_balance + outgoing - incoming`. Draft and voided transactions are excluded.
