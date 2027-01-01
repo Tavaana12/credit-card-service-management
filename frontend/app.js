@@ -52,7 +52,7 @@
    const body=$('customerRows'); body.replaceChildren();
    rows.forEach(customer=>{
     const tr=document.createElement('tr');
-    [customer.full_name,customer.phone||'ـ',customer.notes||'ـ',customer.is_active?'فعال':'غیرفعال'].forEach(value=>{
+    [customer.full_name,customer.phone||'ـ',customer.address||'ـ',Number(customer.opening_balance||0).toLocaleString('en-US')+' AFN',Number(customer.current_balance||customer.opening_balance||0).toLocaleString('en-US')+' AFN',customer.is_active?'فعال':'غیرفعال'].forEach(value=>{
      const td=document.createElement('td'); td.textContent=String(value); tr.appendChild(td);
     });
     const actionCell=document.createElement('td');
@@ -124,7 +124,7 @@
  $('customerForm').addEventListener('submit',async event=>{
   event.preventDefault(); $('saveCustomer').disabled=true; $('customerFormMessage').textContent='';
   try {
-   const created=await request('/customers',{method:'POST',body:JSON.stringify({fullName:$('customerName').value,phone:$('customerPhone').value,notes:$('customerNotes').value})});
+   const created=await request('/customers',{method:'POST',body:JSON.stringify({fullName:$('customerName').value,phone:$('customerPhone').value,address:$('customerAddress').value,openingBalance:$('customerOpeningBalance').value||'0',notes:$('customerNotes').value})});
    showMessage('customerFormMessage','مشتری «'+created.full_name+'» ثبت شد.',true);
    $('customerForm').reset(); await loadCustomers($('customerSearch').value.trim());
   } catch(error) { showMessage('customerFormMessage',error.message); }
