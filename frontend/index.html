@@ -33,7 +33,7 @@ section.panel h3{font-size:22px;margin:0 0 22px;color:#202d55}
 #customerForm label{font-size:15px;font-weight:600;color:#273451;gap:10px}
 #customerForm input{height:58px;padding:14px 17px;border:1.5px solid #e0e4ef;border-radius:13px;font-size:15px;background:#fff}
 #customerForm input:focus{outline:0;border-color:#5264e8;box-shadow:0 0 0 3px #5264e81a}
-#customerForm label:nth-child(3),#customerForm label:nth-child(5){grid-column:1/-1}
+#customerForm label:nth-child(3),#customerForm label:nth-child(8){grid-column:1/-1}
 #customerForm .actions{grid-column:1/-1;justify-content:flex-start;margin-top:6px}
 #customerForm button{min-width:130px;height:54px;border-radius:13px;background:#4c5ce5;font-weight:600}
 #customerFormMessage{margin-top:12px}
@@ -48,7 +48,7 @@ section.panel h3{font-size:22px;margin:0 0 22px;color:#202d55}
  .tabs{right:0;top:58px;width:min(240px,85vw)}
  section.panel>.card{padding:20px 15px;border-radius:16px}
  #customerForm{grid-template-columns:1fr;gap:15px}
- #customerForm label:nth-child(3),#customerForm label:nth-child(5){grid-column:auto}
+ #customerForm label:nth-child(3),#customerForm label:nth-child(8){grid-column:auto}
  #customerForm input{height:52px}
  .stats{grid-template-columns:1fr 1fr}
 }
@@ -99,7 +99,10 @@ section.panel h3{font-size:22px;margin:0 0 22px;color:#202d55}
    <label>شماره تماس<input id="customerPhone" maxlength="40" autocomplete="tel"></label>
    <label>آدرس مشتری<input id="customerAddress" maxlength="500" placeholder="ولایت، شهر، ناحیه و آدرس"></label>
    <label>مانده اولیه (AFN)<input id="customerOpeningBalance" inputmode="decimal" value="0" pattern="\d+(\.\d{1,4})?"></label>
-   <label>یادداشت<input id="customerNotes" maxlength="2000"></label>
+   <label>آی‌دی افغان‌پی<input id="customerAfghanPay" maxlength="120"></label>
+   <label>آی‌دی اکتیف<input id="customerActive" maxlength="120"></label>
+   <label>آی‌دی زودپی<input id="customerZoodPay" maxlength="120"></label>
+   <label class="customer-notes">یادداشت<input id="customerNotes" maxlength="2000"></label>
    <div class="actions"><button id="saveCustomer" type="submit">ثبت مشتری</button></div>
   </form><div id="customerFormMessage" aria-live="polite"></div></div>
   <div style="margin-top:20px"><label>جستجوی مشتری<input id="customerSearch" placeholder="نام، شماره تماس یا آدرس..." autocomplete="off"></label></div>
