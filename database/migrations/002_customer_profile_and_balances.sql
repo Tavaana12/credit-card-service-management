@@ -4,9 +4,17 @@ ALTER TABLE customers
   ADD COLUMN IF NOT EXISTS address TEXT,
   ADD COLUMN IF NOT EXISTS opening_balance NUMERIC(20,4) NOT NULL DEFAULT 0;
 
-ALTER TABLE customers
-  ADD CONSTRAINT customers_opening_balance_nonnegative
-  CHECK (opening_balance >= 0);
+DO $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_constraint
+    WHERE conname = 'customers_opening_balance_nonnegative'
+      AND conrelid = 'customers'::regclass
+  ) THEN
+    ALTER TABLE customers
+      ADD CONSTRAINT customers_opening_balance_nonnegative CHECK (opening_balance >= 0);
+  END IF;
+END $$;
 
 CREATE OR REPLACE VIEW customer_balances AS
 SELECT
