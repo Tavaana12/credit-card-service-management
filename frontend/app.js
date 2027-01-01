@@ -125,8 +125,13 @@
   event.preventDefault(); $('saveCustomer').disabled=true; $('customerFormMessage').textContent='';
   try {
    const created=await request('/customers',{method:'POST',body:JSON.stringify({fullName:$('customerName').value,phone:$('customerPhone').value,address:$('customerAddress').value,openingBalance:$('customerOpeningBalance').value||'0',notes:$('customerNotes').value})});
-   showMessage('customerFormMessage','مشتری «'+created.full_name+'» ثبت شد.',true);
-   $('customerForm').reset(); await loadCustomers($('customerSearch').value.trim());
+   const ids=[['afghan_pay',$('customerAfghanPay').value],['active',$('customerActive').value],['zood_pay',$('customerZoodPay').value]].filter(item=>item[1].trim());
+   const failures=[];
+   for(const [providerCode,externalId] of ids){try{await request('/customers/'+encodeURIComponent(created.id)+'/external-ids',{method:'POST',body:JSON.stringify({providerCode,externalId:externalId.trim()})});}catch(error){failures.push(providerCode+': '+error.message);}}
+   $('customerForm').reset();
+   await loadCustomers($('customerSearch').value.trim());
+   if(failures.length) showMessage('customerFormMessage','مشتری ثبت شد؛ اما بعضی شناسه‌ها ثبت نشدند: '+failures.join(' | '));
+   else showMessage('customerFormMessage','مشتری «'+created.full_name+'» و شناسه‌های واردشده ثبت شدند.',true);
   } catch(error) { showMessage('customerFormMessage',error.message); }
   finally { $('saveCustomer').disabled=false; }
  });
