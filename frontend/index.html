@@ -49,13 +49,15 @@
   <div class="bar"><h3>مدیریت مشتریان</h3><button id="refreshCustomers" type="button">بارگذاری دوباره</button></div>
   <div id="customerCreateSection"><form id="customerForm" class="fields">
    <label>نام کامل مشتری<input id="customerName" minlength="2" maxlength="160" required></label>
-   <label>شماره تماس<input id="customerPhone" maxlength="40"></label>
+   <label>شماره تماس<input id="customerPhone" maxlength="40" autocomplete="tel"></label>
+   <label>آدرس مشتری<input id="customerAddress" maxlength="500" placeholder="ولایت، شهر، ناحیه و آدرس"></label>
+   <label>مانده اولیه (AFN)<input id="customerOpeningBalance" inputmode="decimal" value="0" pattern="\\d+(\\.\\d{1,4})?"></label>
    <label>یادداشت<input id="customerNotes" maxlength="2000"></label>
    <div class="actions"><button id="saveCustomer" type="submit">ثبت مشتری</button></div>
   </form><div id="customerFormMessage" aria-live="polite"></div></div>
-  <div style="margin-top:20px"><label>جستجوی مشتری<input id="customerSearch" placeholder="نام یا شماره تماس..." autocomplete="off"></label></div>
+  <div style="margin-top:20px"><label>جستجوی مشتری<input id="customerSearch" placeholder="نام، شماره تماس یا آدرس..." autocomplete="off"></label></div>
   <div id="customerListMessage" class="muted" style="margin-top:12px"></div>
-  <div style="overflow-x:auto"><table><thead><tr><th>نام</th><th>شماره تماس</th><th>یادداشت</th><th>وضعیت</th><th>شناسه‌ها</th></tr></thead><tbody id="customerRows"></tbody></table></div>
+  <div style="overflow-x:auto"><table><thead><tr><th>نام</th><th>شماره تماس</th><th>آدرس</th><th>مانده اولیه</th><th>بیلانس فعلی</th><th>وضعیت</th><th>شناسه‌ها</th></tr></thead><tbody id="customerRows"></tbody></table></div>
   <div id="externalIdsPanel" class="detail hidden">
    <div class="bar"><div><h3 id="externalIdsTitle">شناسه‌های خدماتی مشتری</h3><div class="muted">شناسه‌های ثبت‌شده در شرکت‌های خدماتی</div></div><button id="closeExternalIds" class="secondary" type="button">بستن</button></div>
    <div id="externalIdCreateSection"><form id="externalIdForm" class="fields">
