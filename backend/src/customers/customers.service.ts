@@ -30,9 +30,9 @@ export class CustomersService {
  async findAll(search?: string) {
   const term = search?.trim();
   const where = term
-   ? `WHERE c.is_active = TRUE AND (c.full_name ILIKE $1 ESCAPE E'\\\\' OR c.phone ILIKE $1 ESCAPE E'\\\\' OR c.address ILIKE $1 ESCAPE E'\\\\')`
+   ? `WHERE c.is_active = TRUE AND (c.full_name ILIKE $1 ESCAPE E'\\' OR c.phone ILIKE $1 ESCAPE E'\\' OR c.address ILIKE $1 ESCAPE E'\\')`
    : 'WHERE c.is_active = TRUE';
-  const escaped = term?.replace(/[\\\\%_]/g, (value) => `\\\\${value}`);
+  const escaped = term?.replace(/[\\\\%_]/g, (value) => `\\${value}`);
   const result = await this.db.query(
    `SELECT ${CUSTOMER_FIELDS} FROM customers c LEFT JOIN customer_balances b ON b.customer_id = c.id ${where} ORDER BY c.full_name ASC LIMIT 100`,
    term ? [`%${escaped}%`] : [],
