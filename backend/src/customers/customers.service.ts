@@ -40,6 +40,17 @@ export class CustomersService {
   return result.rows;
  }
 
+ async getBalance(id: string) {
+  const result = await this.db.query(
+   `SELECT customer_id, opening_balance::text AS opening_balance,
+    total_outgoing::text AS total_outgoing, total_incoming::text AS total_incoming,
+    current_balance::text AS current_balance
+    FROM customer_balances WHERE customer_id = $1`, [id],
+  );
+  if (!result.rows[0]) throw new NotFoundException('مشتری پیدا نشد');
+  return result.rows[0];
+ }
+
  async findOne(id: string) {
   const result = await this.db.query(
    `SELECT ${CUSTOMER_FIELDS} FROM customers c LEFT JOIN customer_balances b ON b.customer_id = c.id WHERE c.id = $1`, [id],
