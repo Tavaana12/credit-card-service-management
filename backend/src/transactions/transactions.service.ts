@@ -1,4 +1,4 @@
-import { Inject, Injectable, NotFoundException } from '@nestjs/common';
+import { ConflictException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { Pool } from 'pg';
 import { PG_POOL } from '../database/database.constants';
 import { CreateTransactionDraftDto } from './dto/create-transaction-draft.dto';
@@ -28,6 +28,38 @@ export class TransactionsService {
   );
   if (!result.rows[0]) throw new NotFoundException('مشتری یا شرکت فعال پیدا نشد');
   return result.rows[0];
+ }
+
+ async approveDraft(userId: string, transactionId: string) {
+  const client = await this.db.connect();
+  try {
+   await client.query('BEGIN');
+   const result = await client.query(
+    `UPDATE transactions
+     SET status = 'posted', approved_by = $2, approved_at = now(), updated_at = now()
+     WHERE id = $1 AND status = 'draft'
+     RETURNING id, transaction_type, customer_id, amount::text AS amount,
+      currency_code, transaction_date, status, approved_by, approved_at`,
+    [transactionId, userId],
+   );
+   if (!result.rows[0]) {
+    const existing = await client.query('SELECT status FROM transactions WHERE id = $1', [transactionId]);
+    if (!existing.rows[0]) throw new NotFoundException('تراکنش پیدا نشد');
+    throw new ConflictException('این تراکنش دیگر در حالت انتظار نیست');
+   }
+   await client.query(
+    `INSERT INTO audit_logs (actor_user_id, action, entity_type, entity_id, after_data)
+     VALUES ($1, 'transaction.draft.approved', 'transaction', $2, $3::jsonb)`,
+    [userId, transactionId, JSON.stringify(result.rows[0])],
+   );
+   await client.query('COMMIT');
+   return result.rows[0];
+  } catch (error) {
+   await client.query('ROLLBACK');
+   throw error;
+  } finally {
+   client.release();
+  }
  }
 
  async findDrafts() {
