@@ -157,9 +157,28 @@
    drafts.forEach(item=>{
     const tr=document.createElement('tr');
     const date=new Date(item.transaction_date).toLocaleDateString('fa-IR');
-    [date,operationTypeLabels[item.transaction_type]||item.transaction_type,item.customer_name||'ـ',item.counterparty_name||'ـ',Number(item.amount).toLocaleString('en-US')+' AFN',item.status==='draft'?'پیش‌نویس':item.status].forEach(value=>{
+    [date,operationTypeLabels[item.transaction_type]||item.transaction_type,item.customer_name||'ـ',item.counterparty_name||'ـ',Number(item.amount).toLocaleString('en-US')+' AFN',item.status==='draft'?'در انتظار تأیید':item.status].forEach(value=>{
      const td=document.createElement('td'); td.textContent=String(value); tr.appendChild(td);
     });
+    const actionCell=document.createElement('td');
+    if(currentRole==='super_admin' && item.status==='draft') {
+     const approve=document.createElement('button'); approve.type='button'; approve.textContent='تأیید و قطعی‌سازی';
+     approve.addEventListener('click',async()=>{
+      if(!window.confirm('آیا از تأیید قطعی این عملیات اطمینان دارید؟ پس از تأیید، در بیلانس مشتری محاسبه می‌شود.')) return;
+      approve.disabled=true;
+      try {
+       await request('/transactions/drafts/'+encodeURIComponent(item.id)+'/approve',{method:'POST'});
+       showMessage('transactionFormMessage','عملیات تأیید و قطعی شد؛ بیلانس مشتری به‌روزرسانی می‌شود.',true);
+       await loadDrafts();
+       await loadCustomers($('customerSearch').value.trim());
+      } catch(error) {
+       $('draftListMessage').textContent=error.message;
+       approve.disabled=false;
+      }
+     });
+     actionCell.appendChild(approve);
+    } else actionCell.textContent=currentRole==='super_admin'?'ـ':'نیازمند تأیید مدیر';
+    tr.appendChild(actionCell);
     body.appendChild(tr);
    });
    $('draftListMessage').textContent=drafts.length?'تعداد پیش‌نویس‌ها: '+drafts.length:'هنوز پیش‌نویسی ثبت نشده است.';
