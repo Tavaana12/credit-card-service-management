@@ -29,6 +29,7 @@
    $('externalIdCreateSection').classList.toggle('hidden',result.user.role==='viewer');
    $('transactionCreateSection').classList.toggle('hidden',result.user.role==='viewer');
    $('headerStatus').textContent='حساب فعال';
+   loadReports();
   } catch(error) { showMessage('loginMessage',error.message); }
   finally { $('loginButton').disabled=false; }
  });
@@ -271,10 +272,10 @@
    ['تاریخ','مجموع ارسالی (AFN)','مجموع دریافتی (AFN)'],
    ...latestReport.daily.map(item=>[item.report_date,item.outgoing_total,item.incoming_total])
   ];
-  const csv='\\uFEFF'+rows.map(row=>row.map(value=>{
+  const csv='\uFEFF'+rows.map(row=>row.map(value=>{
    const text=String(value??'');
    return '"'+text.replace(/"/g,'""')+'"';
-  }).join(',')).join('\\r\\n');
+  }).join(',')).join('\r\n');
   const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});
   const url=URL.createObjectURL(blob);
   const link=document.createElement('a');
@@ -310,7 +311,7 @@
   finally { $('saveTransaction').disabled=false; }
  });
  $('refreshDrafts').addEventListener('click',loadDrafts);
- $('transactionDate').value=new Date().toISOString().slice(0,10);
+ $('transactionDate').value=localDateValue();
  document.querySelectorAll('[data-tab]').forEach(button=>button.addEventListener('click',()=>{
   document.querySelectorAll('[data-tab]').forEach(item=>item.classList.toggle('active',item===button));
   document.querySelectorAll('.panel').forEach(panel=>panel.classList.toggle('active',panel.id===button.dataset.tab));
