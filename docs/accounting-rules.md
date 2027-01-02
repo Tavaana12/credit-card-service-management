@@ -25,3 +25,11 @@ For customer receivables, calculate opening balance + posted outgoing − posted
 
 ## Workbook migration
 Do not commit customer names, phone numbers, provider IDs, or transaction amounts from the supplied workbook to GitHub. Import must be a local, authenticated operation with a preview, duplicate checks, and a rollback plan.
+
+
+## Financial reports
+- `GET /reports/summary?from=YYYY-MM-DD&to=YYYY-MM-DD` returns daily outgoing and incoming totals and period totals from `posted` transactions only.
+- The customer balance total is the sum of current balances for active customers from `customer_balances`. It is a current snapshot, not a balance restricted to the selected date range.
+- The dashboard loads the current local day by default. Selecting a report date range updates the period totals shown on the dashboard.
+- The report export is UTF-8 CSV with a BOM, which opens in Excel. It is not a native XLSX workbook.
+- Cashbox and provider settlement balances are intentionally not reported until their accounting definitions and settlement rules are approved.
