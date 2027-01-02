@@ -30,6 +30,25 @@ describe('CustomersService', () => {
     expect(db.query).toHaveBeenNthCalledWith(1, expect.stringContaining('address = $1'), ['New address', 'c1']);
   });
 
+  it('returns the approved customer balance breakdown from posted transactions only', async () => {
+    db.query.mockResolvedValueOnce({ rows: [{
+      customer_id: 'c1', opening_balance: '1000.00',
+      total_outgoing: '500.00', total_incoming: '200.00',
+      current_balance: '1300.00'
+    }] });
+    await expect(service.getBalance('c1')).resolves.toEqual({
+      customer_id: 'c1', opening_balance: '1000.00',
+      total_outgoing: '500.00', total_incoming: '200.00',
+      current_balance: '1300.00'
+    });
+    expect(db.query).toHaveBeenCalledWith(expect.stringContaining('FROM customer_balances'), ['c1']);
+  });
+
+  it('rejects balance lookup for a customer without a balance record', async () => {
+    db.query.mockResolvedValueOnce({ rows: [] });
+    await expect(service.getBalance('missing')).rejects.toBeInstanceOf(NotFoundException);
+  });
+
   it('deactivates instead of deleting customer history', async () => {
     db.query.mockResolvedValueOnce({ rows: [{ id: 'c1', is_active: false }] });
     await service.deactivate('c1');
