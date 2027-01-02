@@ -12,6 +12,7 @@ export class CustomersController {
  constructor(private readonly customers: CustomersService) {}
  @Post() @Roles('super_admin', 'operator') create(@Body() dto: CreateCustomerDto) { return this.customers.create(dto); }
  @Get() @Roles('super_admin', 'operator', 'viewer') findAll(@Query('search') search?: string) { return this.customers.findAll(search); }
+ @Get(':id/statement') @Roles('super_admin', 'operator', 'viewer') statement(@Param('id') id: string) { return this.customers.getStatement(id); }
  @Get(':id/balance') @Roles('super_admin', 'operator', 'viewer') balance(@Param('id') id: string) { return this.customers.getBalance(id); }
  @Get(':id') @Roles('super_admin', 'operator', 'viewer') findOne(@Param('id') id: string) { return this.customers.findOne(id); }
  @Patch(':id') @Roles('super_admin', 'operator') update(@Param('id') id: string, @Body() dto: UpdateCustomerDto) { return this.customers.update(id, dto); }
