@@ -1,17 +1,19 @@
 # Accounting rules and safe implementation boundary
 
 ## Confirmed
-- Customer balances depend on their opening/prior balance and the direction of subsequent activity.
+- **Approved customer balance rule (2027-01-02):** opening balance + posted outgoing − posted incoming. Example: 1,000 + 500 − 200 = 1,300 AFN.
+- Draft and voided transactions do not affect customer balances; only posted transactions are included.
+- Customer balances are derived from the `customer_balances` database view and are not manually overwritten.
 - Do not blindly add or subtract an outgoing amount from a customer balance.
 - Use a journal ledger with debit and credit columns. Posted entries are immutable; corrections are reversals.
 - Workbook summary contains system balance, receivables balance, provider balances, cash and capital.
 - Workbook includes daily outgoing/incoming totals and provider settlement sheets for Zood Pay, Shahi, Abdul-Mudir Badakhshan and Afghan Pay.
 
 ## Not yet confirmed
-The precise debit/credit mapping for outgoing and incoming operations, whether the workbook's Sheet4 is the official incoming sheet, fees, settlement timing, and sign conventions for each summary balance remain unconfirmed. Do not enable production posting until these are approved against real business examples.
+The double-entry debit/credit mapping for outgoing and incoming operations, whether the workbook's Sheet4 is the official incoming sheet, fees, settlement timing, and sign conventions for each system/provider summary balance remain unconfirmed. The approved customer-balance formula does not by itself authorize ledger posting. Do not enable production ledger posting until these are approved against real business examples.
 
 ## Balance calculation
-For an account with opening side and amount, calculate net position from posted journal lines only. Keep debit and credit totals separately; derive the displayed side from their difference. Never overwrite the opening balance when new activity is posted.
+For customer receivables, calculate opening balance + posted outgoing − posted incoming. Keep opening balance unchanged when new activity is posted. For the general ledger, keep debit and credit totals separately and derive the displayed side from their difference.
 
 ## Workbook migration
 Do not commit customer names, phone numbers, provider IDs, or transaction amounts from the supplied workbook to GitHub. Import must be a local, authenticated operation with a preview, duplicate checks, and a rollback plan.
