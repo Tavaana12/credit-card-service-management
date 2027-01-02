@@ -118,6 +118,15 @@ section.panel h3{font-size:22px;margin:0 0 22px;color:#202d55}
    <div id="externalIdListMessage" class="muted" style="margin-top:12px"></div>
    <div style="overflow-x:auto"><table style="min-width:420px"><thead><tr><th>شرکت</th><th>شناسه</th><th>عملیات</th></tr></thead><tbody id="externalIdRows"></tbody></table></div>
   </div>
+  <div id="customerStatementPanel" class="detail hidden">
+   <div class="bar"><div><h3 id="customerStatementTitle">گردش حساب مشتری</h3><div class="muted">مانده به ترتیب تاریخ و فقط تراکنش‌های قطعی</div></div><button id="closeCustomerStatement" class="secondary" type="button">بستن</button></div>
+   <div class="stats" style="margin-top:14px">
+    <div class="card"><div class="muted">مانده اولیه</div><div class="num" id="statementOpeningBalance">0 AFN</div></div>
+    <div class="card"><div class="muted">مانده فعلی</div><div class="num" id="statementCurrentBalance">0 AFN</div></div>
+   </div>
+   <div id="customerStatementMessage" class="muted" style="margin-top:12px"></div>
+   <div style="overflow-x:auto"><table style="min-width:900px"><thead><tr><th>تاریخ</th><th>نوع</th><th>مبلغ</th><th>مانده قبلی</th><th>مانده جدید</th><th>شماره مرجع</th><th>توضیحات</th></tr></thead><tbody id="customerStatementRows"></tbody></table></div>
+  </div>
  </div></section>
  <section id="operations" class="panel"><div class="card">
   <div class="bar"><h3>ثبت عملیات مالی</h3><button id="refreshDrafts" class="secondary" type="button">تازه‌سازی فهرست</button></div>
@@ -136,7 +145,7 @@ section.panel h3{font-size:22px;margin:0 0 22px;color:#202d55}
   <div style="overflow-x:auto"><table><thead><tr><th>تاریخ</th><th>نوع</th><th>مشتری</th><th>شرکت</th><th>مبلغ</th><th>وضعیت</th><th>تأیید</th></tr></thead><tbody id="draftRows"></tbody></table></div>
  </div></section>
  <section id="companies" class="panel"><div class="card"><h3>شرکت‌ها و صندوق‌ها</h3><p>افغان‌پی، شاهی، زودپی، عبدالمدیر بدخشان و صندوق نقدی در مدل داده پشتیبانی می‌شوند.</p></div></section>
- <section id="reports" class="panel"><div class="card"><h3>گزارش‌ها</h3><p>گزارش روزانه، گردش حساب مشتری و بیلانس عمومی در مراحل بعدی پیاده‌سازی می‌شوند.</p></div></section>
+ <section id="reports" class="panel"><div class="card"><h3>گزارش‌ها</h3><p>گردش حساب هر مشتری از بخش «مشتریان» و دکمه «گردش حساب» قابل مشاهده است. گزارش روزانه و بیلانس عمومی در مرحله بعد تکمیل می‌شوند.</p></div></section>
 </div>
 </main>
 <script>document.addEventListener("DOMContentLoaded",()=>{const t=document.getElementById("menuToggle"),m=document.getElementById("mainMenu");if(!t||!m)return;t.addEventListener("click",()=>{const open=m.classList.toggle("menu-open");t.setAttribute("aria-expanded",String(open));});m.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>{m.classList.remove("menu-open");t.setAttribute("aria-expanded","false");}));document.addEventListener("click",e=>{if(!m.contains(e.target)&&!t.contains(e.target)){m.classList.remove("menu-open");t.setAttribute("aria-expanded","false");}});});</script><script src="./app.js" defer></script>
