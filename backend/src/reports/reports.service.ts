@@ -7,7 +7,7 @@ export class ReportsService {
   constructor(@Inject(PG_POOL) private readonly db: Pool) {}
 
   private assertDate(value: string, field: string) {
-    if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) {
       throw new BadRequestException(`${field} باید با فرمت YYYY-MM-DD باشد`);
     }
     const parsed = new Date(`${value}T00:00:00.000Z`);
