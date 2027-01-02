@@ -56,14 +56,49 @@
      const td=document.createElement('td'); td.textContent=String(value); tr.appendChild(td);
     });
     const actionCell=document.createElement('td');
-    const selectButton=document.createElement('button'); selectButton.type='button'; selectButton.className='secondary'; selectButton.textContent='مدیریت شناسه‌ها';
+    const selectButton=document.createElement('button'); selectButton.type='button'; selectButton.className='secondary'; selectButton.textContent='شناسه‌ها';
     selectButton.addEventListener('click',()=>openExternalIds(customer));
-    actionCell.appendChild(selectButton); tr.appendChild(actionCell);
+    const statementButton=document.createElement('button'); statementButton.type='button'; statementButton.textContent='گردش حساب';
+    statementButton.addEventListener('click',()=>loadCustomerStatement(customer));
+    actionCell.append(selectButton,statementButton); tr.appendChild(actionCell);
     body.appendChild(tr);
    });
    $('customerListMessage').textContent=rows.length ? rows.length+' مشتری نمایش داده شد.' : 'مشتری‌ای پیدا نشد.';
   } catch(error) { $('customerListMessage').textContent=error.message; }
  }
+ async function loadCustomerStatement(customer) {
+  const panel=$('customerStatementPanel');
+  panel.classList.remove('hidden');
+  $('customerStatementTitle').textContent='گردش حساب: '+customer.full_name;
+  $('customerStatementMessage').textContent='در حال دریافت گردش حساب...';
+  $('customerStatementRows').replaceChildren();
+  panel.scrollIntoView({behavior:'smooth',block:'nearest'});
+  try {
+   const statement=await request('/customers/'+encodeURIComponent(customer.id)+'/statement');
+   const body=$('customerStatementRows'); body.replaceChildren();
+   statement.transactions.forEach(item=>{
+    const tr=document.createElement('tr');
+    const values=[
+     new Date(item.transaction_date).toLocaleDateString('fa-IR'),
+     operationTypeLabels[item.transaction_type]||item.transaction_type,
+     Number(item.amount).toLocaleString('en-US')+' AFN',
+     Number(item.previous_balance).toLocaleString('en-US')+' AFN',
+     Number(item.current_balance).toLocaleString('en-US')+' AFN',
+     item.external_reference||'ـ',
+     item.description||'ـ'
+    ];
+    values.forEach(value=>{const td=document.createElement('td');td.textContent=String(value);tr.appendChild(td);});
+    body.appendChild(tr);
+   });
+   $('statementOpeningBalance').textContent=Number(statement.customer.opening_balance||0).toLocaleString('en-US')+' AFN';
+   const last=statement.transactions[statement.transactions.length-1];
+   $('statementCurrentBalance').textContent=Number(last?last.current_balance:statement.customer.opening_balance||0).toLocaleString('en-US')+' AFN';
+   $('customerStatementMessage').textContent=statement.transactions.length
+    ? 'تعداد تراکنش‌های قطعی: '+statement.transactions.length+' · فقط عملیات تأییدشده نمایش داده می‌شود.'
+    : 'هنوز تراکنش قطعی برای این مشتری ثبت نشده است.';
+  } catch(error) { $('customerStatementMessage').textContent=error.message; }
+ }
+ $('closeCustomerStatement').addEventListener('click',()=>{$('customerStatementPanel').classList.add('hidden');});
  const providerLabels={afghan_pay:'افغان‌پی',active:'اکتیو',zood_pay:'زودپی',other:'متفرقه'};
  async function openExternalIds(customer) {
   selectedCustomer=customer;
