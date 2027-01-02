@@ -2,6 +2,7 @@
  let accessToken = null;
  let currentRole = null;
  let selectedCustomer = null;
+ let latestReport = null;
  const operationTypeLabels={outgoing:'ارسالی',incoming:'دریافتی'};
  const $ = id => document.getElementById(id);
  const savedApi = localStorage.getItem('creditServiceApiBase');
@@ -219,7 +220,74 @@
    $('draftListMessage').textContent=drafts.length?'تعداد پیش‌نویس‌ها: '+drafts.length:'هنوز پیش‌نویسی ثبت نشده است.';
   } catch(error) { $('draftListMessage').textContent=error.message; }
  }
- $('transactionForm').addEventListener('submit',async event=>{
+
+ function localDateValue(date=new Date()) {
+  const year=date.getFullYear();
+  const month=String(date.getMonth()+1).padStart(2,'0');
+  const day=String(date.getDate()).padStart(2,'0');
+  return year+'-'+month+'-'+day;
+ }
+ const money=value=>Number(value||0).toLocaleString('en-US',{maximumFractionDigits:4})+' AFN';
+ async function loadReports() {
+  const from=$('reportFrom').value, to=$('reportTo').value;
+  if(!from||!to) { $('reportMessage').textContent='تاریخ شروع و پایان را انتخاب کنید.'; return; }
+  if(from>to) { $('reportMessage').textContent='تاریخ شروع نباید بعد از تاریخ پایان باشد.'; return; }
+  $('loadReports').disabled=true;
+  $('reportMessage').textContent='در حال محاسبه گزارش از دیتابیس...';
+  try {
+   const report=await request('/reports/summary?from='+encodeURIComponent(from)+'&to='+encodeURIComponent(to));
+   latestReport=report;
+   $('reportOutgoing').textContent=money(report.totals.outgoing);
+   $('reportIncoming').textContent=money(report.totals.incoming);
+   $('reportReceivable').textContent=money(report.totals.receivable);
+   $('dashboardOutgoing').textContent=money(report.totals.outgoing);
+   $('dashboardIncoming').textContent=money(report.totals.incoming);
+   $('dashboardReceivable').textContent=money(report.totals.receivable);
+   const body=$('reportRows'); body.replaceChildren();
+   report.daily.forEach(item=>{
+    const tr=document.createElement('tr');
+    [new Date(item.report_date+'T00:00:00').toLocaleDateString('fa-IR'),money(item.outgoing_total),money(item.incoming_total)].forEach(value=>{
+     const td=document.createElement('td');td.textContent=value;tr.appendChild(td);
+    });
+    body.appendChild(tr);
+   });
+   $('reportMessage').textContent='گزارش '+from+' تا '+to+' بارگذاری شد. روزهای بدون تراکنش در جدول نمایش داده نمی‌شوند.';
+   $('exportReports').disabled=false;
+  } catch(error) {
+   latestReport=null;
+   $('reportMessage').textContent=error.message;
+   $('exportReports').disabled=true;
+  } finally { $('loadReports').disabled=false; }
+ }
+ function exportReportsCsv() {
+  if(!latestReport) return;
+  const rows=[
+   ['گزارش مالی خدمات کردیت کارت'],
+   ['از تاریخ',latestReport.from,'تا تاریخ',latestReport.to],
+   ['مجموع ارسالی',latestReport.totals.outgoing,'AFN'],
+   ['مجموع دریافتی',latestReport.totals.incoming,'AFN'],
+   ['مجموع طلبات فعلی مشتریان فعال',latestReport.totals.receivable,'AFN'],
+   [],
+   ['تاریخ','مجموع ارسالی (AFN)','مجموع دریافتی (AFN)'],
+   ...latestReport.daily.map(item=>[item.report_date,item.outgoing_total,item.incoming_total])
+  ];
+  const csv='\\uFEFF'+rows.map(row=>row.map(value=>{
+   const text=String(value??'');
+   return '"'+text.replace(/"/g,'""')+'"';
+  }).join(',')).join('\\r\\n');
+  const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});
+  const url=URL.createObjectURL(blob);
+  const link=document.createElement('a');
+  link.href=url;link.download='credit-service-report-'+latestReport.from+'-'+latestReport.to+'.csv';
+  document.body.appendChild(link);link.click();link.remove();URL.revokeObjectURL(url);
+ }
+ $('loadReports').addEventListener('click',loadReports);
+ $('refreshReports').addEventListener('click',loadReports);
+ $('exportReports').addEventListener('click',exportReportsCsv);
+ const today=localDateValue();
+ $('reportFrom').value=today;
+ $('reportTo').value=today;
+\n $('transactionForm').addEventListener('submit',async event=>{
   event.preventDefault();
   $('saveTransaction').disabled=true; $('transactionFormMessage').textContent='';
   try {
@@ -236,7 +304,7 @@
    })});
    showMessage('transactionFormMessage','پیش‌نویس عملیات ثبت شد. بیلانس و دفترکل تغییری نکرده است.',true);
    $('transactionForm').reset();
-   $('transactionDate').value=new Date().toISOString().slice(0,10);
+   $('transactionDate').value=localDateValue();
    await loadDrafts();
   } catch(error) { showMessage('transactionFormMessage',error.message); }
   finally { $('saveTransaction').disabled=false; }
@@ -247,6 +315,6 @@
   document.querySelectorAll('[data-tab]').forEach(item=>item.classList.toggle('active',item===button));
   document.querySelectorAll('.panel').forEach(panel=>panel.classList.toggle('active',panel.id===button.dataset.tab));
   if(button.dataset.tab==='customers') loadCustomers($('customerSearch').value.trim());
-  if(button.dataset.tab==='operations') { loadTransactionOptions(); loadDrafts(); }
+  if(button.dataset.tab==='operations') { loadTransactionOptions(); loadDrafts(); }\n  if(button.dataset.tab==='reports') loadReports();
  }));
 })();
