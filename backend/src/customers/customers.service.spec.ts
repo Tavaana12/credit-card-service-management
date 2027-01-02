@@ -44,6 +44,29 @@ describe('CustomersService', () => {
     expect(db.query).toHaveBeenCalledWith(expect.stringContaining('FROM customer_balances'), ['c1']);
   });
 
+  it('returns a chronological statement with running balances from posted transactions', async () => {
+    db.query.mockResolvedValueOnce({ rows: [{ id: 'c1', full_name: 'Ali', opening_balance: '1000.00' }] });
+    db.query.mockResolvedValueOnce({ rows: [
+      { id: 't1', transaction_type: 'outgoing', amount: '500.00', previous_balance: '1000.00', current_balance: '1500.00', status: 'posted' },
+      { id: 't2', transaction_type: 'incoming', amount: '200.00', previous_balance: '1500.00', current_balance: '1300.00', status: 'posted' }
+    ] });
+    await expect(service.getStatement('c1')).resolves.toMatchObject({
+      customer: { id: 'c1', full_name: 'Ali', opening_balance: '1000.00' },
+      transactions: [
+        { id: 't1', previous_balance: '1000.00', current_balance: '1500.00' },
+        { id: 't2', previous_balance: '1500.00', current_balance: '1300.00' }
+      ]
+    });
+    expect(db.query.mock.calls[1][0]).toContain("t.status = 'posted'");
+    expect(db.query.mock.calls[1][0]).toContain('ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING');
+  });
+
+  it('rejects statement lookup for a missing customer', async () => {
+    db.query.mockResolvedValueOnce({ rows: [] });
+    await expect(service.getStatement('missing')).rejects.toBeInstanceOf(NotFoundException);
+    expect(db.query).toHaveBeenCalledTimes(1);
+  });
+
   it('rejects balance lookup for a customer without a balance record', async () => {
     db.query.mockResolvedValueOnce({ rows: [] });
     await expect(service.getBalance('missing')).rejects.toBeInstanceOf(NotFoundException);
