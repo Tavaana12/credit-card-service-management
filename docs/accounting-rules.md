@@ -15,6 +15,11 @@
 ## Not yet confirmed
 The double-entry debit/credit mapping for outgoing and incoming operations, whether the workbook's Sheet4 is the official incoming sheet, fees, settlement timing, and sign conventions for each system/provider summary balance remain unconfirmed. The approved customer-balance formula does not by itself authorize ledger posting. Do not enable production ledger posting until these are approved against real business examples.
 
+## Customer account statement
+- `GET /customers/:id/statement` returns the customer opening balance and chronological posted transactions.
+- Each row includes the prior balance and resulting balance. Outgoing increases the receivable; incoming decreases it.
+- Draft and voided rows are excluded. Ties on transaction date are ordered by creation timestamp and transaction ID for deterministic results.
+
 ## Balance calculation
 For customer receivables, calculate opening balance + posted outgoing − posted incoming. Keep opening balance unchanged when new activity is posted. For the general ledger, keep debit and credit totals separately and derive the displayed side from their difference.
 
