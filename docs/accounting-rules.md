@@ -3,6 +3,9 @@
 ## Confirmed
 - **Approved customer balance rule (2027-01-02):** opening balance + posted outgoing − posted incoming. Example: 1,000 + 500 − 200 = 1,300 AFN.
 - Draft and voided transactions do not affect customer balances; only posted transactions are included.
+- New transactions are created as `draft` and require `super_admin` approval through `POST /transactions/drafts/:id/approve` before they affect customer balances.
+- Approval changes `draft` to `posted` in a database transaction, records `approved_by` and `approved_at`, and writes an audit log. A transaction that is already processed cannot be approved again.
+- Operators may create drafts; only administrators may approve them.
 - Customer balances are derived from the `customer_balances` database view and are not manually overwritten.
 - Do not blindly add or subtract an outgoing amount from a customer balance.
 - Use a journal ledger with debit and credit columns. Posted entries are immutable; corrections are reversals.
